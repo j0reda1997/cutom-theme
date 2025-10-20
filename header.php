@@ -30,10 +30,10 @@
     <?php wp_head(); ?>
 </head>
 <body>
-  
+    <?php global $url; ?>
     <!-- LOADER -->
     <div id="preloader">
-        <img class="preloader" src="/assets/images/loader.gif" alt="">
+        <img class="preloader" src="<?php echo $url; ?>assets/images/loader.gif" alt="">
     </div><!-- end loader -->
     <!-- END LOADER -->
 

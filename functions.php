@@ -1,9 +1,10 @@
 <?php
 
+$url = get_template_directory_uri() . '/';
+
 if ( ! function_exists( 'wpct_load_assets' ) ) {
     function wpct_load_assets() {
-        $url = get_template_directory_uri() . '/';
-
+        global $url;
         // Styles
         wp_enqueue_style( 'wpct-bootstrap-css', $url . 'assets/css/bootstrap.min.css', [], false );
         wp_enqueue_style( 'wpct-font-awesome-css', $url . 'assets/css/font-awesome.min.css', [ 'wpct-bootstrap-css' ], false );

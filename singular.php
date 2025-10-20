@@ -1,4 +1,8 @@
-<?php get_header(); ?>
+<?php 
+
+$post_id = get_the_ID();
+get_header(); 
+?>
 
 <section class="section wb">
     <div class="container">
@@ -14,11 +18,11 @@
                         </ol>
 
                         <?php 
-                        $categories = get_the_terms( get_the_ID(), 'category' );
-                        foreach ( $categories as $category ) {
-                            echo '<span class="color-aqua">
-                            <a href="'. get_term_link($category).'" title="">'.$category->name.'</a>
-                        </span>';
+                        $categories = get_the_terms( $post_id, 'category' );
+                        if ( $categories && ! is_wp_error( $categories ) ) {
+                            foreach ( $categories as $category ) {
+                                echo '<span class="color-aqua"><a href="' . esc_url( get_term_link( $category ) ) . '">' . esc_html( $category->name ) . '</a></span>';
+                            }
                         }
                         ?>
 
@@ -27,47 +31,66 @@
                         </h3>
 
                         <div class="blog-meta big-meta">
-                            <small><a href="single.html" title="">21 July, 2017</a></small>
+                            <small>
+                            <a href="<?php echo esc_url( get_year_link( get_the_time('Y', $post_id) ) ); ?>" title="">
+                                <?php echo get_the_date('d M, Y', $post_id); ?>
+                            </a>
+                            </small>
                             <small><a href="blog-author.html" title="">by Jessica</a></small>
                             <small><a href="#" title=""><i class="fa fa-eye"></i> 2344</a></small>
                         </div>
 
                         <div class="post-sharing">
                             <ul class="list-inline">
+
+                            <?php 
+                                $post_link = get_permalink( $post_id );
+                            ?>
+
+
                                 <li>
-                                    <a href="#" class="fb-button btn btn-primary">
+                                    <a target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=<?php echo urlencode( $post_link ); ?>">
                                         <i class="fa fa-facebook"></i> <span class="down-mobile">Share on Facebook</span>
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="#" class="tw-button btn btn-primary">
+                                    <a target="_blank" href="https://twitter.com/intent/tweet?url=<?php echo urlencode( $post_link ); ?>">
                                         <i class="fa fa-twitter"></i> <span class="down-mobile">Tweet on Twitter</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" class="gp-button btn btn-primary">
-                                        <i class="fa fa-google-plus"></i>
                                     </a>
                                 </li>
                             </ul>
                         </div>
                     </div>
 
-                    <div class="single-post-media">
-                        <img src="upload/menu_08.jpg" alt="" class="img-fluid">
-                    </div>
+                    <?php if ( has_post_thumbnail( $post_id ) ) { ?>
+                        <div class="single-post-media">
+                            <?php 
+                            if ( has_post_thumbnail( $post_id ) ) {
+                                echo get_the_post_thumbnail( $post_id, 'full', ['class'=>'img-fluid'] );
+                            } else {
+                                echo '<img src="' . esc_url( get_template_directory_uri() . '/assets/img/placeholder.jpg' ) . '" alt="" class="img-fluid">';
+                            }
+                            ?>
+
+                        </div>
+                        <?php } ?>
 
                     <div class="blog-content">
-                        <?php the_content() ?>
+                        <?php echo apply_filters('the_content', get_post_field('post_content', $post_id)); ?>
                     </div>
 
                     <div class="blog-title-area">
                         <div class="tag-cloud-single">
                             <span>Tags</span>
-                            <small><a href="#" title="">lifestyle</a></small>
-                            <small><a href="#" title="">colorful</a></small>
-                            <small><a href="#" title="">trending</a></small>
-                            <small><a href="#" title="">another tag</a></small>
+                            <?php 
+                                $tags = get_the_terms( $post_id, 'post_tag' );
+                                if ( $tags && ! is_wp_error( $tags ) ) {
+                                    foreach ( $tags as $tag ) {
+                                        echo '<small><a href="' . esc_url( get_term_link( $tag ) ) . '">' . esc_html( $tag->name ) . '</a></small> ';
+                                    }
+                                }
+                            ?>
+
                         </div>
 
                         <div class="post-sharing">
@@ -91,37 +114,48 @@
 
                     <hr class="invis1">
 
+
+                    <?php 
+                    $next_post = get_next_post();
+                    $prev_post = get_previous_post();   
+                    ?>
+
                     <div class="custombox prevnextpost clearfix">
                         <div class="row">
-                            <div class="col-lg-6">
-                                <div class="blog-list-widget">
-                                    <div class="list-group">
-                                        <a href="single.html" class="list-group-item list-group-item-action flex-column align-items-start">
-                                            <div class="w-100 justify-content-between text-right">
-                                                <img src="upload/blog_square_02.jpg" alt="" class="img-fluid float-right">
-                                                <h5 class="mb-1">5 Beautiful buildings you need to before dying</h5>
-                                                <small>Prev Post</small>
-                                            </div>
-                                        </a>
+                            <?php if ( is_object($prev_post) ) : ?>
+                                <div class="col-lg-6">
+                                    <div class="blog-list-widget">
+                                        <div class="list-group">
+                                            <a href="<?php echo esc_url( get_permalink( $prev_post->ID ) ); ?>" class="list-group-item list-group-item-action flex-column align-items-start">
+                                                <div class="w-100 justify-content-between text-right">
+                                                    <?php echo get_the_post_thumbnail( $prev_post->ID, 'thumbnail', array( 'class' => 'img-fluid float-right' ) ); ?>
+                                                    <h5 class="mb-1"><?php echo esc_html( $prev_post->post_title ); ?></h5>
+                                                    <small>Prev Post</small>
+                                                </div>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            <?php endif; ?>
 
-                            <div class="col-lg-6">
-                                <div class="blog-list-widget">
-                                    <div class="list-group">
-                                        <a href="single.html" class="list-group-item list-group-item-action flex-column align-items-start">
-                                            <div class="w-100 justify-content-between">
-                                                <img src="upload/blog_square_03.jpg" alt="" class="img-fluid float-left">
-                                                <h5 class="mb-1">Let's make an introduction to the glorious world of history</h5>
-                                                <small>Next Post</small>
-                                            </div>
-                                        </a>
+                            <?php if ( is_object($next_post) ) : ?>
+                                <div class="col-lg-6">
+                                    <div class="blog-list-widget">
+                                        <div class="list-group">
+                                            <a href="<?php echo esc_url( get_permalink( $next_post->ID ) ); ?>" class="list-group-item list-group-item-action flex-column align-items-start">
+                                                <div class="w-100 justify-content-between">
+                                                    <?php echo get_the_post_thumbnail( $next_post->ID, 'thumbnail', array( 'class' => 'img-fluid float-left' ) ); ?>
+                                                    <h5 class="mb-1"><?php echo esc_html( $next_post->post_title ); ?></h5>
+                                                    <small>Next Post</small>
+                                                </div>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            <?php endif; ?>
                         </div>
                     </div>
+
 
                     <hr class="invis1">
 
